@@ -1,0 +1,415 @@
+<!-- Index.html - Updated with your color scheme -->
+
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <style>
+      /* --- RESET & BODY --- */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      
+      body {
+        font-family: 'Georgia', 'Times New Roman', serif;
+        background: #132247; /* Main theme color */
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+      
+      /* --- MAIN CARD --- */
+      .quiz-card {
+        background: #f5f0eb; /* Warm cream for readability */
+        max-width: 750px;
+        width: 100%;
+        padding: 50px 45px;
+        border-radius: 24px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        text-align: center;
+        position: relative;
+        transition: all 0.3s ease;
+        border: 2px solid #d7b282;
+      }
+      
+      /* --- COUNTER --- */
+      .counter {
+        font-size: 14px;
+        color: #a68259; /* Primary text color */
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+        font-family: 'Helvetica', 'Arial', sans-serif;
+        font-weight: 600;
+      }
+      
+      /* --- QUESTION --- */
+      .question {
+        font-size: 24px;
+        line-height: 1.7;
+        color: #132247; /* Dark navy for contrast */
+        margin-bottom: 40px;
+        min-height: 80px;
+        font-weight: 400;
+      }
+      
+      /* --- ANSWER BOX --- */
+      .answer-box {
+        background: #fffcf8;
+        border-radius: 16px;
+        padding: 20px 24px;
+        margin-bottom: 16px;
+        min-height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.4s ease;
+        border: 2px solid #d7b282;
+      }
+      
+      .answer-box.revealed {
+        border-color: #a68259;
+        background: #faf3ea;
+      }
+      
+      .answer-text {
+        font-size: 20px;
+        font-weight: 600;
+        color: #132247;
+        letter-spacing: 0.3px;
+      }
+      
+      .answer-placeholder {
+        font-size: 16px;
+        color: #bbaaa0;
+        font-weight: 300;
+        font-style: italic;
+      }
+      
+      /* --- COMMENTARY BOX --- */
+      .commentary-box {
+        background: #faf3ea;
+        border-left: 4px solid #a68259;
+        padding: 18px 22px;
+        margin-bottom: 30px;
+        border-radius: 8px;
+        text-align: left;
+        font-size: 15px;
+        line-height: 1.7;
+        color: #132247;
+        display: none;
+        transition: all 0.4s ease;
+      }
+      
+      .commentary-box.visible {
+        display: block;
+      }
+      
+      .commentary-box strong {
+        color: #a68259;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-family: 'Helvetica', 'Arial', sans-serif;
+      }
+      
+      /* --- BUTTONS --- */
+      .button-group {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 10px;
+      }
+      
+      .btn {
+        padding: 14px 36px;
+        border: none;
+        border-radius: 50px;
+        font-size: 16px;
+        font-weight: 500;
+        font-family: 'Helvetica', 'Arial', sans-serif;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        min-width: 140px;
+        letter-spacing: 0.5px;
+      }
+      
+      .btn:active {
+        transform: scale(0.96);
+      }
+      
+      .btn-answer {
+        background: #a68259;
+        color: #f5f0eb;
+      }
+      
+      .btn-answer:hover {
+        background: #8f6f4a;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(166, 130, 89, 0.4);
+      }
+      
+      .btn-answer:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+      
+      .btn-commentary {
+        background: #d7b282;
+        color: #132247;
+      }
+      
+      .btn-commentary:hover {
+        background: #c9a36e;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(215, 178, 130, 0.4);
+      }
+      
+      .btn-commentary:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+      
+      .btn-next {
+        background: #132247;
+        color: #d7b282;
+      }
+      
+      .btn-next:hover {
+        background: #1a305a;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(19, 34, 71, 0.4);
+      }
+      
+      .btn-next:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+      
+      /* --- RESPONSIVE --- */
+      @media (max-width: 600px) {
+        .quiz-card {
+          padding: 30px 20px;
+        }
+        .question {
+          font-size: 19px;
+        }
+        .answer-text {
+          font-size: 17px;
+        }
+        .btn {
+          padding: 12px 24px;
+          min-width: 110px;
+          font-size: 14px;
+        }
+        .button-group {
+          gap: 10px;
+        }
+      }
+    </style>
+  </head>
+  
+  <body>
+    <div class="quiz-card" id="quizCard">
+      
+      <!-- Counter -->
+      <div class="counter" id="counter">Question 1 of 10</div>
+      
+      <!-- Question -->
+      <div class="question" id="questionText">Loading questions...</div>
+      
+      <!-- Answer Box -->
+      <div class="answer-box" id="answerBox">
+        <span class="answer-placeholder" id="answerPlaceholder">Tap "Show Answer" to reveal</span>
+        <span class="answer-text" id="answerText" style="display: none;"></span>
+      </div>
+      
+      <!-- Commentary Box -->
+      <div class="commentary-box" id="commentaryBox">
+        <strong>📝 Commentary</strong><br>
+        <span id="commentaryText"></span>
+      </div>
+      
+      <!-- Buttons -->
+      <div class="button-group">
+        <button class="btn btn-answer" id="answerBtn" onclick="revealAnswer()">
+          Show Answer
+        </button>
+        <button class="btn btn-commentary" id="commentaryBtn" onclick="revealCommentary()" disabled>
+          Show Commentary
+        </button>
+        <button class="btn btn-next" id="nextBtn" onclick="nextQuestion()" disabled>
+          Next Question →
+        </button>
+      </div>
+      
+    </div>
+    
+    <script>
+      // --- CONFIG ---
+      // ⚠️ IMPORTANT: Replace with your actual web app URL
+      const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycby-TgZJT0PjmFubYF-NyqbXD-DG47uJt8dB5Vqm7q_q3weWs8xTV9yOASfS8Fcz0Kaz/exec';
+      
+      // --- STATE ---
+      let questions = [];
+      let currentIndex = 0;
+      let answerRevealed = false;
+      let commentaryRevealed = false;
+      
+      // --- DOM REFS ---
+      const questionText = document.getElementById('questionText');
+      const answerText = document.getElementById('answerText');
+      const answerPlaceholder = document.getElementById('answerPlaceholder');
+      const answerBox = document.getElementById('answerBox');
+      const commentaryText = document.getElementById('commentaryText');
+      const commentaryBox = document.getElementById('commentaryBox');
+      const counter = document.getElementById('counter');
+      const answerBtn = document.getElementById('answerBtn');
+      const commentaryBtn = document.getElementById('commentaryBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      
+      // --- LOAD QUESTIONS ---
+      async function loadQuestions() {
+        try {
+          questionText.textContent = '📥 Loading...';
+          
+          const response = await fetch(WEB_APP_URL);
+          if (!response.ok) throw new Error('Network error');
+          
+          questions = await response.json();
+          
+          if (questions.length === 0) {
+            questionText.textContent = '❌ No questions found. Please check your spreadsheet.';
+            return;
+          }
+          
+          // Shuffle questions for randomness
+          shuffleArray(questions);
+          
+          currentIndex = 0;
+          displayQuestion();
+          
+        } catch (error) {
+          console.error('Error:', error);
+          questionText.textContent = '❌ Error loading questions. Check your URL or sheet.';
+        }
+      }
+      
+      // --- SHUFFLE (Fisher-Yates) ---
+      function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+      
+      // --- DISPLAY QUESTION ---
+      function displayQuestion() {
+        if (currentIndex >= questions.length) {
+          questionText.textContent = '🎉 You\'ve answered all questions!';
+          counter.textContent = 'Complete!';
+          answerPlaceholder.style.display = 'none';
+          answerText.style.display = 'none';
+          answerBox.style.display = 'none';
+          commentaryBox.classList.remove('visible');
+          answerBtn.style.display = 'none';
+          commentaryBtn.style.display = 'none';
+          nextBtn.style.display = 'none';
+          return;
+        }
+        
+        const q = questions[currentIndex];
+        
+        questionText.textContent = q.question;
+        counter.textContent = `Question ${currentIndex + 1} of ${questions.length}`;
+        
+        // Reset answer display
+        answerPlaceholder.style.display = 'inline';
+        answerText.style.display = 'none';
+        answerText.textContent = '';
+        answerBox.classList.remove('revealed');
+        
+        // Reset commentary
+        commentaryBox.classList.remove('visible');
+        commentaryText.textContent = '';
+        
+        // Reset state
+        answerRevealed = false;
+        commentaryRevealed = false;
+        
+        // Reset buttons
+        answerBtn.disabled = false;
+        answerBtn.textContent = 'Show Answer';
+        commentaryBtn.disabled = true;
+        nextBtn.disabled = true;
+      }
+      
+      // --- REVEAL ANSWER ---
+      function revealAnswer() {
+        if (answerRevealed) return;
+        if (currentIndex >= questions.length) return;
+        
+        const q = questions[currentIndex];
+        
+        // Show answer
+        answerPlaceholder.style.display = 'none';
+        answerText.style.display = 'inline';
+        answerText.textContent = q.answer;
+        answerBox.classList.add('revealed');
+        
+        answerRevealed = true;
+        answerBtn.disabled = true;
+        answerBtn.textContent = '✓ Answered';
+        
+        // Enable commentary button if there's commentary
+        if (q.commentary && q.commentary.trim() !== '') {
+          commentaryBtn.disabled = false;
+        }
+        
+        // Enable next button
+        nextBtn.disabled = false;
+      }
+      
+      // --- REVEAL COMMENTARY ---
+      function revealCommentary() {
+        if (commentaryRevealed) return;
+        if (currentIndex >= questions.length) return;
+        
+        const q = questions[currentIndex];
+        
+        if (q.commentary && q.commentary.trim() !== '') {
+          commentaryText.textContent = q.commentary;
+          commentaryBox.classList.add('visible');
+          commentaryRevealed = true;
+          commentaryBtn.disabled = true;
+          commentaryBtn.textContent = '✓ Viewed';
+        }
+      }
+      
+      // --- NEXT QUESTION ---
+      function nextQuestion() {
+        if (nextBtn.disabled) return;
+        currentIndex++;
+        displayQuestion();
+      }
+      
+      // --- START ---
+      window.onload = loadQuestions;
+    </script>
+  </body>
+</html>
